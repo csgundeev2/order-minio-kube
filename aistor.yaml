@@ -1,0 +1,128 @@
+# Fresh single-node Docker Desktop Kubernetes lab installation.
+# Prerequisite: AIStor Operator and valid AIStor license installed.
+# Change the example root password before applying. Do not apply over an existing deployment.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aistor-server
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: aistor-static
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: Immediate
+reclaimPolicy: Retain
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: aistor-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  storageClassName: aistor-static
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    namespace: aistor-server
+    name: data0-aistor-server-pool-0-0
+  hostPath:
+    path: /opt/aistor-lab
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - docker-desktop
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data0-aistor-server-pool-0-0
+  namespace: aistor-server
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: aistor-static
+  volumeName: aistor-pv
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aistor-server-env
+  namespace: aistor-server
+type: Opaque
+stringData:
+  config.env: |-
+    export MINIO_ROOT_USER=admin
+    export MINIO_ROOT_PASSWORD=admin1234
+---
+apiVersion: aistor.min.io/v1
+kind: ObjectStore
+metadata:
+  name: aistor-server
+  namespace: aistor-server
+spec:
+  configuration:
+    name: aistor-server-env
+  certificates:
+    disableAutoCert: false
+  mountPath: /export
+  subPath: /data
+  podManagementPolicy: Parallel
+  pools:
+    - name: pool-0
+      servers: 1
+      volumesPerServer: 1
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+      containerSecurityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+      volumeClaimTemplate:
+        metadata:
+          name: data
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          storageClassName: aistor-static
+          resources:
+            requests:
+              storage: 1Gi
+  initContainers:
+    - name: fix-permissions
+      image: busybox:1.36
+      command:
+        - sh
+        - -ec
+        - |
+          mkdir -p /repair/data
+          chown -R 1000:1000 /repair
+          chmod -R u+rwX /repair
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        runAsNonRoot: false
+        allowPrivilegeEscalation: false
+      volumeMounts:
+        - name: data0
+          mountPath: /repair
+  services:
+    console:
+      name: aistor-server-console
+      serviceType: ClusterIP
+    minio:
+      name: aistor-server
+      serviceType: ClusterIP
