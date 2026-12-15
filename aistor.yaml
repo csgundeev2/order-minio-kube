@@ -118,7 +118,7 @@ spec:
         allowPrivilegeEscalation: false
       volumeMounts:
         - name: data0
-          mountPath: /repair
+          mountPath: /repair 
   services:
     console:
       name: aistor-server-console
