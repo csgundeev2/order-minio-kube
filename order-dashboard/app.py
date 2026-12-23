@@ -52,7 +52,7 @@ class Settings:
         ca = os.getenv("MINIO_CA_BUNDLE")
         if verify and ca:
             verify = ca
-        prefix = os.getenv("MINIO_PREFIX", "raw/orders_step1/").strip("/")
+        prefix = os.getenv("MINIO_PREFIX", "raw/stud01/").strip("/")
         if not prefix:
             raise ValueError("MINIO_PREFIX를 지정하세요.")
         return cls(os.environ["MINIO_ENDPOINT"], os.environ["MINIO_ACCESS_KEY"],
