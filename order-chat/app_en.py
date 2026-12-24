@@ -803,9 +803,11 @@ def create_app(store=None, llm=None, start_poller=True):
 
         ollama_url = os.getenv(
             "OLLAMA_URL",
-            "http://ollama.default.svc.cluster.local:11434",
+            # "http://ollama.default.svc.cluster.local:11434",
+            "http://host.docker.internal:11434",
         )
-        ollama_model = os.getenv("OLLAMA_MODEL", "gemma3:12b")
+        # ollama_model = os.getenv("OLLAMA_MODEL", "gemma3:12b")
+        ollama_model = os.getenv("OLLAMA_MODEL", "gemma4:26b")
         application.state.llm = llm or Ollama(client, ollama_url, ollama_model)
 
         if start_poller:

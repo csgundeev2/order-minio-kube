@@ -40,7 +40,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: chat
-          image: yklee2002/order-chat
+          # image: yklee2002/order-chat
+          image: csgundees/order-chat
           imagePullPolicy: Always
           ports:
             - name: http

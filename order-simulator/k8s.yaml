@@ -21,7 +21,8 @@ spec:
 
         - name: order-simulator
 
-          image: yklee2002/order-simulator
+          # image: yklee2002/order-simulator
+          image: csgundees/order-simulator
 
           imagePullPolicy: Always
 

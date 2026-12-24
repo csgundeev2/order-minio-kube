@@ -122,7 +122,8 @@ class OrderETL:
             connect_timeout=5, read_timeout=30, write_timeout=30,
         )
         self.bucket = os.getenv("MINIO_BUCKET", "warehouse")
-        self.prefix = os.getenv("MINIO_PREFIX", "raw/orders_step1/").strip("/") + "/"
+        # self.prefix = os.getenv("MINIO_PREFIX", "raw/orders_step1/").strip("/") + "/"
+        self.prefix = os.getenv("MINIO_PREFIX", "raw/stud06/").strip("/") + "/"
         if self.prefix == "/":
             raise ValueError("Specify MINIO_PREFIX.")
         self.checkpoint_key = self.prefix + "_checkpoint/state.json"

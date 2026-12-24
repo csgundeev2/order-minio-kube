@@ -23,7 +23,8 @@ data:
   # Example endpoint: Run kubectl get svc -A to check the actual S3 Service, namespace, and port.
   MINIO_ENDPOINT: "https://aistor-server.aistor-server.svc.cluster.local:443"
   MINIO_BUCKET: "warehouse"
-  MINIO_PREFIX: "raw/stud01"
+  # MINIO_PREFIX: "raw/stud01"
+  MINIO_PREFIX: "raw/stud06"
   CREATE_BUCKET: "true"
 ---
 apiVersion: v1
@@ -67,7 +68,8 @@ spec:
       #   - name: registry-credentials
       containers:
         - name: etl
-          image: "yklee2002/etl-minio"
+          # image: "yklee2002/etl-minio"
+          image: "csgundees/etl-minio"
           imagePullPolicy: Always
           command: ["python", "-u", "/app/etl_orders_minio.py"]
           envFrom:
